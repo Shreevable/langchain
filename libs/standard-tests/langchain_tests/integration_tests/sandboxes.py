@@ -120,6 +120,11 @@ class SandboxIntegrationTests(BaseStandardTests):
         """Whether the sandbox supports async methods."""
         return True
 
+    @property
+    def has_directory_glob(self) -> bool:
+        """Whether the sandbox's `glob()` includes directories in matches."""
+        return True
+
     @pytest.fixture(autouse=True)
     def sandbox_test_root(self, request: pytest.FixtureRequest) -> str:
         """Create an isolated sandbox root directory for each test case."""
@@ -1598,6 +1603,8 @@ class SandboxIntegrationTests(BaseStandardTests):
         """Glob should include directories and mark them with `is_dir`."""
         if not self.has_sync:
             pytest.skip("Sync tests not supported.")
+        if not self.has_directory_glob:
+            pytest.skip("Directory results in glob() are not supported.")
 
         base_dir = self.sandbox_path("glob_dirs", root_dir=sandbox_test_root)
         sandbox_backend.execute(
